@@ -1,0 +1,234 @@
+---
+import { useTranslations, localizePath } from '../i18n/ui.js';
+import { profile, pillars } from '../data/seed.js';
+import { getCompanies, getTopics, getCertificates } from '../lib/db.js';
+import Icon from './Icon.astro';
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const ar = lang === 'ar';
+
+const [companies, topics, certificates] = await Promise.all([
+  getCompanies(), getTopics(), getCertificates(),
+]);
+
+const clients = companies.filter((c) => (c.category || 'client') === 'client');
+const institutions = companies.filter((c) => c.category === 'institution' || c.category === 'partner');
+
+const name = ar ? profile.nameAr : profile.name;
+const roleTitle = ar ? profile.titleAr : profile.title;
+const bio = ar ? profile.bioAr : profile.bio;
+const p = (hash) => localizePath('/', lang) + hash;
+
+const catLabel = { marketing: t('topics.filter.marketing'), ai: t('topics.filter.ai'), management: t('topics.filter.management'), other: t('topics.filter.all') };
+const tv = (obj, key) => (ar && obj[`${key}_ar`] ? obj[`${key}_ar`] : obj[key]);
+---
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero__inner">
+    <div>
+      <p class="eyebrow hero__eyebrow">{t('hero.eyebrow')}</p>
+      <h1>{name}<br /><span class="grad">{ar ? profile.taglineAr : profile.tagline}</span></h1>
+      <p class="hero__lead">{ar
+        ? 'برامج تدريبية تفاعلية وموجهة للنتائج في التسويق والذكاء الاصطناعي والإدارة — لأكثر من 45,000 قائد حول العالم.'
+        : 'Interactive, results-driven training in Marketing, Artificial Intelligence and Management — for 45,000+ leaders worldwide.'}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={p('#contact')}>{t('hero.cta.primary')} <Icon name="arrow" cls="i16" /></a>
+        <a class="btn btn--ghost" href={p('#expertise')}>{t('hero.cta.secondary')}</a>
+      </div>
+    </div>
+    <div class="hero__portrait">
+      <div class="frame">
+        <img src="/images/portrait.svg" width="480" height="600"
+             alt={ar ? `صورة ${name}` : `Portrait of ${name}`} />
+      </div>
+      <div class="hero__badge">
+        <Icon name="award" cls="i20" />
+        <span><b>UN & EBRD</b><br />{ar ? 'مستشار تسويق معتمد' : 'Certified consultant'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="section" style="padding-block: clamp(2rem,5vw,3rem)">
+  <div class="container">
+    <div class="stats reveal">
+      {profile.stats.map((s) => (
+        <div class="stat">
+          <div class="stat__value">{s.value}</div>
+          <div class="stat__label">{ar ? s.labelAr : s.label}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="section section--soft">
+  <div class="container about">
+    <div class="about__portrait reveal">
+      <img src="/images/portrait-2.svg" width="400" height="500" alt={ar ? `${name} يقدّم تدريبًا` : `${name} delivering a training session`} />
+    </div>
+    <div class="about__body reveal">
+      <span class="kicker">{t('about.kicker')}</span>
+      <h2>{t('about.title')}</h2>
+      {bio.map((para) => <p>{para}</p>)}
+      <div class="about__meta">
+        <span class="pill"><Icon name="check" />{ar ? 'حاصل على ماجستير إدارة الأعمال' : 'MBA holder'}</span>
+        <span class="pill"><Icon name="check" />{ar ? 'مدرب محترف معتمد' : 'Certified Professional Coach'}</span>
+        <span class="pill"><Icon name="check" />{ar ? 'محاضر بالجامعة الأمريكية' : 'AUC academic tutor'}</span>
+        <span class="pill"><Icon name="globe" />{ar ? profile.locationAr : profile.location}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERTISE -->
+<section id="expertise" class="section section--center">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{t('expertise.kicker')}</span>
+      <h2>{t('expertise.title')}</h2>
+      <p>{t('expertise.subtitle')}</p>
+    </div>
+    <div class="pillars">
+      {pillars.map((pl) => (
+        <article class="pillar reveal">
+          <div class="pillar__icon"><Icon name={pl.icon} /></div>
+          <h3>{ar ? pl.titleAr : pl.title}</h3>
+          <p>{ar ? pl.blurbAr : pl.blurb}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section id="topics" class="section section--soft">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{t('topics.kicker')}</span>
+      <h2>{t('topics.title')}</h2>
+      <p>{t('topics.subtitle')}</p>
+    </div>
+    <div class="filterbar" role="group" aria-label="Filter topics" data-filter>
+      {['all', 'marketing', 'ai', 'management'].map((c) => (
+        <button class="chip" data-cat={c} aria-pressed={c === 'all'}>{t(`topics.filter.${c}`)}</button>
+      ))}
+    </div>
+    <div class="topics-grid" data-topics>
+      {topics.map((tp) => (
+        <article class="topic" data-category={tp.category}>
+          <span class={`topic__tag tag--${tp.category}`}>{catLabel[tp.category] || tp.category}</span>
+          <h3>{tv(tp, 'title')}</h3>
+          {tp.description && <p>{tv(tp, 'description')}</p>}
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients" class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{t('clients.kicker')}</span>
+      <h2>{t('clients.title')}</h2>
+      <p>{t('clients.subtitle')}</p>
+    </div>
+    {clients.length > 0 && (
+      <div class="client-group reveal">
+        <h3>{t('clients.clients')}</h3>
+        <div class="logo-grid">
+          {clients.map((c) => (
+            <div class="logo-cell">
+              {c.logo_url ? <img src={c.logo_url} alt={tv(c, 'name')} loading="lazy" /> : <span>{tv(c, 'name')}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+    {institutions.length > 0 && (
+      <div class="client-group reveal">
+        <h3>{t('clients.institutions')}</h3>
+        <div class="logo-grid">
+          {institutions.map((c) => (
+            <div class="logo-cell">
+              {c.logo_url ? <img src={c.logo_url} alt={tv(c, 'name')} loading="lazy" /> : <span>{tv(c, 'name')}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+<!-- CERTIFICATES -->
+<section id="certificates" class="section section--soft">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{t('certs.kicker')}</span>
+      <h2>{t('certs.title')}</h2>
+      <p>{t('certs.subtitle')}</p>
+    </div>
+    <div class="cert-grid">
+      {certificates.map((cert) => (
+        <article class="cert reveal">
+          <div class="cert__img">
+            {cert.image_url ? <img src={cert.image_url} alt={tv(cert, 'title')} loading="lazy" /> : <Icon name="award" cls="i40" />}
+          </div>
+          <div class="cert__body">
+            <h3>{tv(cert, 'title')}</h3>
+            {cert.issuer && <div class="cert__issuer">{cert.issuer}</div>}
+            {cert.year && <span class="cert__year">{cert.year}</span>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section">
+  <div class="container">
+    <div class="cta-band reveal">
+      <span class="eyebrow" style="color:#b9b4ff">{t('contact.kicker')}</span>
+      <h2>{t('contact.title')}</h2>
+      <p>{t('contact.subtitle')}</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={`mailto:${profile.email}`}>{t('contact.cta')} <Icon name="arrow" cls="i16" /></a>
+        <a class="btn btn--ghost" href={profile.socials.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="social-row">
+        <a href={profile.socials.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener"><Icon name="linkedin" /></a>
+        <a href={profile.socials.facebook} aria-label="Facebook" target="_blank" rel="noopener"><Icon name="facebook" /></a>
+        <a href={profile.socials.udemy} aria-label="Udemy" target="_blank" rel="noopener"><Icon name="udemy" /></a>
+        <a href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .i16 { width: 16px; height: 16px; }
+  .i20 { width: 20px; height: 20px; }
+  .i40 { width: 44px; height: 44px; }
+</style>
+
+<script>
+  // Topic category filter.
+  const bar = document.querySelector('[data-filter]');
+  const cards = document.querySelectorAll('[data-topics] .topic');
+  bar?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    bar.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === btn)));
+    cards.forEach((card) => {
+      const show = cat === 'all' || card.dataset.category === cat;
+      card.style.display = show ? '' : 'none';
+    });
+  });
+</script>

@@ -1,0 +1,27 @@
+---
+import { useTranslations } from '../i18n/ui.js';
+import { profile } from '../data/seed.js';
+import Icon from './Icon.astro';
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const name = lang === 'ar' ? profile.nameAr : profile.name;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="brand">
+      <span class="brand__mark">YG</span>
+      <span>{name}</span>
+    </div>
+    <div style="display:flex; gap:.9rem; align-items:center;">
+      <a href={profile.socials.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener"><Icon name="linkedin" cls="ftr-i" /></a>
+      <a href={profile.socials.facebook} aria-label="Facebook" target="_blank" rel="noopener"><Icon name="facebook" cls="ftr-i" /></a>
+      <a href={`mailto:${profile.email}`} aria-label="Email"><Icon name="mail" cls="ftr-i" /></a>
+    </div>
+    <small>© {year} {name}. {t('footer.rights')} · {t('footer.built')}</small>
+  </div>
+</footer>
+<style>
+  .ftr-i { width: 20px; height: 20px; color: #aab0c6; transition: color .2s; }
+  .site-footer a:hover .ftr-i { color: #fff; }
+</style>

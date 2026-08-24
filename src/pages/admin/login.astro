@@ -1,0 +1,33 @@
+---
+export const prerender = false;
+import '../../styles/global.css';
+const err = Astro.url.searchParams.get('error');
+const message = err === 'noconfig'
+  ? 'ADMIN_PASSWORD is not set. Add it in Cloudflare Pages → Settings → Environment variables.'
+  : err ? 'Incorrect password. Try again.' : '';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin sign in · Yasser Ghallab</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="login-wrap">
+      <form class="login-card" method="POST" action="/api/login">
+        <div class="brand" style="margin-bottom:1rem"><span class="brand__mark">YG</span><span>Admin</span></div>
+        <h1>Sign in</h1>
+        <p>Manage companies, topics and certificates.</p>
+        {message && <div class="notice notice--warn">{message}</div>}
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" autofocus />
+        </div>
+        <button class="btn btn--primary" type="submit" style="width:100%">Sign in</button>
+      </form>
+    </div>
+  </body>
+</html>

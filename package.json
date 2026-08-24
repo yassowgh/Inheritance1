@@ -1,0 +1,17 @@
+{
+  "name": "yasserghallab-website",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Yasser Ghallab — International Trainer & Growth Consultant. Marketing, AI, and Management.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.2.4",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.6"
+  }
+}

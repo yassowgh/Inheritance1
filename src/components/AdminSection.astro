@@ -1,0 +1,99 @@
+---
+// A CRUD panel for one table. Pure HTML forms posting to /api/mutate — no JS.
+const { table, title, fields, rows = [], anchor } = Astro.props;
+
+function fieldInput(f, value = '') {
+  return { ...f, value: value ?? '' };
+}
+---
+<section class="admin-card" id={anchor} style="margin-bottom:1.6rem">
+  <div class="admin-card__head">
+    <h2>{title}</h2>
+    <span class="pill">{rows.length} {rows.length === 1 ? 'item' : 'items'}</span>
+  </div>
+
+  <div style="padding:1.3rem">
+    <!-- Add new -->
+    <details class="add-block">
+      <summary class="btn btn--primary" style="display:inline-flex">+ Add {title.replace(/s$/, '')}</summary>
+      <form method="POST" action="/api/mutate" style="margin-top:1rem">
+        <input type="hidden" name="_action" value="create" />
+        <input type="hidden" name="_table" value={table} />
+        <div class="form-row">
+          {fields.map((f) => (
+            <div class="field" style={f.wide ? 'grid-column:1/-1' : ''}>
+              <label for={`new-${table}-${f.name}`}>{f.label}{f.required && ' *'}</label>
+              {f.type === 'select' ? (
+                <select id={`new-${table}-${f.name}`} name={f.name}>
+                  {f.options.map((o) => <option value={o.value}>{o.label}</option>)}
+                </select>
+              ) : f.type === 'textarea' ? (
+                <textarea id={`new-${table}-${f.name}`} name={f.name} rows="2"></textarea>
+              ) : (
+                <input id={`new-${table}-${f.name}`} name={f.name} type={f.type || 'text'} required={f.required} />
+              )}
+            </div>
+          ))}
+        </div>
+        <button class="btn btn--dark" type="submit">Save</button>
+      </form>
+    </details>
+
+    <!-- Existing records -->
+    <div style="margin-top:1.4rem; display:grid; gap:.6rem">
+      {rows.map((row) => (
+        <div class="record">
+          <div class="record__summary">
+            <strong>{row[fields[0].name]}</strong>
+            <span class="record__meta">{row.category || row.issuer || ''} {row.year ? `· ${row.year}` : ''}</span>
+          </div>
+          <div class="record__tools">
+            <details>
+              <summary class="btn-sm">Edit</summary>
+              <form method="POST" action="/api/mutate" class="record__form">
+                <input type="hidden" name="_action" value="update" />
+                <input type="hidden" name="_table" value={table} />
+                <input type="hidden" name="id" value={row.id} />
+                <div class="form-row">
+                  {fields.map((f) => (
+                    <div class="field" style={f.wide ? 'grid-column:1/-1' : ''}>
+                      <label>{f.label}</label>
+                      {f.type === 'select' ? (
+                        <select name={f.name}>
+                          {f.options.map((o) => <option value={o.value} selected={row[f.name] === o.value}>{o.label}</option>)}
+                        </select>
+                      ) : f.type === 'textarea' ? (
+                        <textarea name={f.name} rows="2">{row[f.name] || ''}</textarea>
+                      ) : (
+                        <input name={f.name} type={f.type || 'text'} value={row[f.name] ?? ''} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button class="btn-sm" type="submit">Update</button>
+              </form>
+            </details>
+            <form method="POST" action="/api/mutate" onsubmit="return confirm('Delete this item?')">
+              <input type="hidden" name="_action" value="delete" />
+              <input type="hidden" name="_table" value={table} />
+              <input type="hidden" name="id" value={row.id} />
+              <button class="btn-sm btn-sm--danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      ))}
+      {rows.length === 0 && <p style="color:var(--muted)">No items yet. Use “Add” above.</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .record { border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1rem; }
+  .record__summary { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; }
+  .record__meta { color: var(--muted); font-size: .85rem; }
+  .record__tools { display: flex; gap: .5rem; align-items: flex-start; margin-top: .6rem; flex-wrap: wrap; }
+  .record__form { width: 100%; margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--border); }
+  .add-block > summary { cursor: pointer; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+</style>

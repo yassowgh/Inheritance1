@@ -1,0 +1,15 @@
+# Cloudflare configuration for local dev (`astro dev`) and Wrangler.
+# On Cloudflare Pages, the D1 binding is also configured in the dashboard:
+#   Settings -> Functions -> D1 database bindings -> Variable name: DB
+name = "yasserghallab-website"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# D1 database binding. Create the DB once with:
+#   npx wrangler d1 create yasserghallab
+# then paste the returned database_id below (and set it in the Pages dashboard).
+[[d1_databases]]
+binding = "DB"
+database_name = "yasserghallab"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

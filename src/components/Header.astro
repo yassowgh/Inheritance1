@@ -1,0 +1,59 @@
+---
+import { useTranslations, localizePath } from '../i18n/ui.js';
+import { profile } from '../data/seed.js';
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const p = (hash) => localizePath('/', lang) + hash;
+const links = [
+  { href: p('#about'), label: t('nav.about') },
+  { href: p('#expertise'), label: t('nav.expertise') },
+  { href: p('#topics'), label: t('nav.topics') },
+  { href: p('#clients'), label: t('nav.clients') },
+  { href: p('#certificates'), label: t('nav.certificates') },
+];
+const otherLang = lang === 'ar' ? 'en' : 'ar';
+// Current page path without language prefix, for the language toggle.
+const rawPath = Astro.url.pathname.replace(/^\/ar/, '') || '/';
+---
+<header class="site-header">
+  <div class="container">
+    <nav class="nav" data-nav>
+      <a class="brand" href={localizePath('/', lang)} aria-label={profile.name}>
+        <span class="brand__mark">YG</span>
+        <span>{lang === 'ar' ? profile.nameAr : profile.name}</span>
+      </a>
+
+      <button class="nav__toggle" data-nav-toggle aria-label="Menu" aria-expanded="false">
+        <span></span>
+      </button>
+
+      <ul class="nav__links">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href={p('#contact')}>{t('nav.contact')}</a></li>
+      </ul>
+
+      <div class="nav__right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <a href={localizePath(rawPath, 'en')} aria-current={lang === 'en'}>EN</a>
+          <a href={localizePath(rawPath, 'ar')} aria-current={lang === 'ar'}>ع</a>
+        </div>
+        <a class="btn btn--primary nav__desktop-cta" href={p('#contact')}>{t('nav.book')}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+<script>
+  const nav = document.querySelector('[data-nav]');
+  const btn = document.querySelector('[data-nav-toggle]');
+  btn?.addEventListener('click', () => {
+    const open = nav.getAttribute('data-open') === 'true';
+    nav.setAttribute('data-open', String(!open));
+    btn.setAttribute('aria-expanded', String(!open));
+  });
+  nav?.querySelectorAll('.nav__links a').forEach((a) =>
+    a.addEventListener('click', () => {
+      nav.setAttribute('data-open', 'false');
+      btn?.setAttribute('aria-expanded', 'false');
+    }),
+  );
+</script>

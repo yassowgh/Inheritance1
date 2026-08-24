@@ -1,0 +1,82 @@
+---
+export const prerender = false;
+import '../../styles/global.css';
+import AdminSection from '../../components/AdminSection.astro';
+import { getAllForAdmin } from '../../lib/db.js';
+
+const { hasDb, companies, topics, certificates } = await getAllForAdmin();
+const msg = Astro.url.searchParams.get('msg');
+
+const companyFields = [
+  { name: 'name', label: 'Name (EN)', required: true },
+  { name: 'name_ar', label: 'Name (AR)' },
+  { name: 'category', label: 'Type', type: 'select', options: [
+    { value: 'client', label: 'Corporate client' },
+    { value: 'institution', label: 'Academic / institution' },
+    { value: 'partner', label: 'Partner' },
+  ] },
+  { name: 'logo_url', label: 'Logo URL' },
+  { name: 'url', label: 'Website URL' },
+  { name: 'sort', label: 'Sort', type: 'number' },
+];
+const topicFields = [
+  { name: 'title', label: 'Title (EN)', required: true },
+  { name: 'title_ar', label: 'Title (AR)' },
+  { name: 'category', label: 'Category', type: 'select', options: [
+    { value: 'marketing', label: 'Marketing' },
+    { value: 'ai', label: 'AI' },
+    { value: 'management', label: 'Management' },
+    { value: 'other', label: 'Other' },
+  ] },
+  { name: 'description', label: 'Description (EN)', type: 'textarea', wide: true },
+  { name: 'description_ar', label: 'Description (AR)', type: 'textarea', wide: true },
+  { name: 'sort', label: 'Sort', type: 'number' },
+];
+const certFields = [
+  { name: 'title', label: 'Title (EN)', required: true },
+  { name: 'title_ar', label: 'Title (AR)' },
+  { name: 'issuer', label: 'Issuer' },
+  { name: 'year', label: 'Year' },
+  { name: 'image_url', label: 'Image URL' },
+  { name: 'url', label: 'Verify URL' },
+  { name: 'sort', label: 'Sort', type: 'number' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Dashboard · Yasser Ghallab</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="admin-shell">
+    <div class="admin-top">
+      <div class="container">
+        <div class="brand" style="color:#fff"><span class="brand__mark">YG</span><span>Content dashboard</span></div>
+        <div style="display:flex; gap:.6rem; align-items:center">
+          <a class="btn btn--ghost" href="/" target="_blank">View site ↗</a>
+          <form method="POST" action="/api/logout"><button class="btn btn--ghost" type="submit">Sign out</button></form>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-main">
+      <div class="container" style="max-width:900px">
+        {msg === 'ok' && <div class="notice notice--ok">Saved.</div>}
+        {msg === 'error' && <div class="notice notice--warn">Something went wrong saving that item.</div>}
+        {msg === 'nodb' && <div class="notice notice--warn">No database is connected, so changes can’t be saved. Bind D1 as <code>DB</code> in Cloudflare Pages.</div>}
+        {!hasDb && (
+          <div class="notice notice--warn">
+            <strong>Preview / seed mode.</strong> The D1 database binding <code>DB</code> isn’t connected here, so the lists below show seed data and edits won’t persist. Connect D1 in Cloudflare Pages → Settings → Functions → D1 bindings (variable name <code>DB</code>), then run the schema.
+          </div>
+        )}
+
+        <AdminSection table="companies" title="Companies" anchor="companies" fields={companyFields} rows={companies} />
+        <AdminSection table="topics" title="Topics" anchor="topics" fields={topicFields} rows={topics} />
+        <AdminSection table="certificates" title="Certificates" anchor="certificates" fields={certFields} rows={certificates} />
+      </div>
+    </div>
+  </body>
+</html>
