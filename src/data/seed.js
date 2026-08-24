@@ -95,6 +95,9 @@ export const topics = [
   { title: 'Personal Branding', title_ar: 'العلامة الشخصية', category: 'marketing', description: 'Positioning professionals and executives as credible authorities.' },
 ];
 
+// Admin recipients fallback (empty until managed in the dashboard / D1).
+export const admins = [];
+
 export const certificates = [
   { title: 'MBA — Global Business', title_ar: 'ماجستير إدارة الأعمال', issuer: 'ESLSCA Business School', year: '2012' },
   { title: 'Google Certified Partner', title_ar: 'شريك معتمد من جوجل', issuer: 'Google', year: '' },

@@ -30,6 +30,7 @@ const rawPath = Astro.url.pathname.replace(/^\/ar/, '') || '/';
       <ul class="nav__links">
         {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         <li><a href={p('#contact')}>{t('nav.contact')}</a></li>
+        <li><a href={localizePath('/revision', lang)}>{t('nav.register')}</a></li>
       </ul>
 
       <div class="nav__right">
@@ -37,7 +38,7 @@ const rawPath = Astro.url.pathname.replace(/^\/ar/, '') || '/';
           <a href={localizePath(rawPath, 'en')} aria-current={lang === 'en'}>EN</a>
           <a href={localizePath(rawPath, 'ar')} aria-current={lang === 'ar'}>ع</a>
         </div>
-        <a class="btn btn--primary nav__desktop-cta" href={p('#contact')}>{t('nav.book')}</a>
+        <a class="btn btn--primary nav__desktop-cta" href={localizePath('/revision', lang)}>{t('nav.book')}</a>
       </div>
     </nav>
   </div>

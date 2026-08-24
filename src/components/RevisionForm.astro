@@ -1,0 +1,97 @@
+---
+import { useTranslations } from '../i18n/ui.js';
+import { profile, pillars } from '../data/seed.js';
+import Icon from './Icon.astro';
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const ar = lang === 'ar';
+const status = Astro.url.searchParams.get('status');
+---
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{t('revision.kicker')}</span>
+      <h1 style="font-size:clamp(1.9rem,4.5vw,2.8rem)">{t('revision.title')}</h1>
+      <p>{t('revision.subtitle')}</p>
+    </div>
+
+    <div class="revision-layout">
+      <div class="revision-form-wrap">
+        {status === 'ok' && <div class="notice notice--ok">{t('revision.success')}</div>}
+        {status === 'invalid' && <div class="notice notice--warn">{t('revision.invalid')}</div>}
+
+        <form method="POST" action="/api/register" class="revision-form" novalidate>
+          <input type="hidden" name="_lang" value={lang} />
+          <!-- honeypot: hidden from users, catches bots -->
+          <div aria-hidden="true" style="position:absolute;left:-9999px" tabindex="-1">
+            <label>Company<input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="r-name">{t('revision.name')} *</label>
+              <input id="r-name" name="name" type="text" required autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="r-email">{t('revision.email')} *</label>
+              <input id="r-email" name="email" type="email" required autocomplete="email" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="r-phone">{t('revision.phone')}</label>
+              <input id="r-phone" name="phone" type="tel" autocomplete="tel" />
+            </div>
+            <div class="field">
+              <label for="r-topic">{t('revision.topic')}</label>
+              <input id="r-topic" name="topic" type="text" list="topic-list" placeholder={t('revision.topic.hint')} />
+              <datalist id="topic-list">
+                <option value="Marketing"></option>
+                <option value="Artificial Intelligence"></option>
+                <option value="Management & Leadership"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="field">
+            <label for="r-message">{t('revision.message')}</label>
+            <textarea id="r-message" name="message" rows="4"></textarea>
+          </div>
+          <button class="btn btn--primary" type="submit">{t('revision.submit')} <Icon name="arrow" cls="i16" /></button>
+          <p style="color:var(--muted-2);font-size:.82rem;margin-top:.9rem">{t('revision.privacy')}</p>
+        </form>
+      </div>
+
+      <aside class="revision-aside">
+        <div class="revision-card">
+          <h3>{ar ? profile.nameAr : profile.name}</h3>
+          <p style="color:var(--muted);font-size:.95rem">{ar ? profile.taglineAr : profile.tagline}</p>
+          <ul style="margin-top:1rem;display:grid;gap:.6rem">
+            {pillars.map((pl) => (
+              <li style="display:flex;gap:.6rem;align-items:center">
+                <span class="pillar__icon" style="width:34px;height:34px;margin:0"><Icon name={pl.icon} cls="i16" /></span>
+                <span style="font-weight:600">{ar ? pl.titleAr : pl.title}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="revision-contact">
+            <a href={`mailto:${profile.email}`}><Icon name="mail" cls="i16" /> {profile.email}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .revision-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(1.5rem, 4vw, 2.5rem); align-items: start; }
+  .revision-form-wrap { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1.3rem, 3vw, 2rem); box-shadow: var(--shadow-sm); }
+  .revision-form .form-row { gap: .3rem 1rem; }
+  .revision-card { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 1.6rem; }
+  .revision-card h3 { font-size: 1.3rem; }
+  .revision-card .pillar__icon { background: rgba(255,255,255,.1); color: #a78bfa; }
+  .revision-contact { margin-top: 1.3rem; padding-top: 1.3rem; border-top: 1px solid rgba(255,255,255,.15); }
+  .revision-contact a { display: inline-flex; gap: .5rem; align-items: center; color: #c7cbe0; font-size: .9rem; }
+  .revision-contact a:hover { color: #fff; }
+  .i16 { width: 16px; height: 16px; }
+  @media (max-width: 800px) { .revision-layout { grid-template-columns: 1fr; } }
+</style>

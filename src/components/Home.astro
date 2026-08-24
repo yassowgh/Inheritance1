@@ -34,7 +34,7 @@ const tv = (obj, key) => (ar && obj[`${key}_ar`] ? obj[`${key}_ar`] : obj[key]);
         ? 'برامج تدريبية تفاعلية وموجهة للنتائج في التسويق والذكاء الاصطناعي والإدارة — لأكثر من 45,000 قائد حول العالم.'
         : 'Interactive, results-driven training in Marketing, Artificial Intelligence and Management — for 45,000+ leaders worldwide.'}</p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href={p('#contact')}>{t('hero.cta.primary')} <Icon name="arrow" cls="i16" /></a>
+        <a class="btn btn--primary" href={localizePath('/revision', lang)}>{t('hero.cta.primary')} <Icon name="arrow" cls="i16" /></a>
         <a class="btn btn--ghost" href={p('#expertise')}>{t('hero.cta.secondary')}</a>
       </div>
     </div>

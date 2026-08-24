@@ -23,6 +23,7 @@ export async function POST(context) {
     data[key] = typeof value === 'string' ? value.trim() : value;
   }
   if (data.sort !== undefined && data.sort !== '') data.sort = Number(data.sort) || 0;
+  if (data.notify_on_registration !== undefined) data.notify_on_registration = Number(data.notify_on_registration) === 1 ? 1 : 0;
 
   try {
     if (action === 'create') await createRow(table, data);

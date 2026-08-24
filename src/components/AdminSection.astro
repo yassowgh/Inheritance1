@@ -23,7 +23,12 @@ function fieldInput(f, value = '') {
           {fields.map((f) => (
             <div class="field" style={f.wide ? 'grid-column:1/-1' : ''}>
               <label for={`new-${table}-${f.name}`}>{f.label}{f.required && ' *'}</label>
-              {f.type === 'select' ? (
+              {f.type === 'checkbox' ? (
+                <label style="display:flex;gap:.5rem;align-items:center;font-weight:500">
+                  <input type="hidden" name={f.name} value="0" />
+                  <input type="checkbox" name={f.name} value="1" checked style="width:auto" /> {f.checkboxLabel || 'Enabled'}
+                </label>
+              ) : f.type === 'select' ? (
                 <select id={`new-${table}-${f.name}`} name={f.name}>
                   {f.options.map((o) => <option value={o.value}>{o.label}</option>)}
                 </select>
@@ -58,7 +63,12 @@ function fieldInput(f, value = '') {
                   {fields.map((f) => (
                     <div class="field" style={f.wide ? 'grid-column:1/-1' : ''}>
                       <label>{f.label}</label>
-                      {f.type === 'select' ? (
+                      {f.type === 'checkbox' ? (
+                        <label style="display:flex;gap:.5rem;align-items:center;font-weight:500">
+                          <input type="hidden" name={f.name} value="0" />
+                          <input type="checkbox" name={f.name} value="1" checked={Number(row[f.name]) === 1} style="width:auto" /> {f.checkboxLabel || 'Enabled'}
+                        </label>
+                      ) : f.type === 'select' ? (
                         <select name={f.name}>
                           {f.options.map((o) => <option value={o.value} selected={row[f.name] === o.value}>{o.label}</option>)}
                         </select>

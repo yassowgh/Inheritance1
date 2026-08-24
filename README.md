@@ -69,6 +69,9 @@ Pages project → **Settings → Functions → D1 database bindings** →
 Pages project → **Settings → Environment variables** (Production):
 - `ADMIN_PASSWORD` — your admin password
 - `SESSION_SECRET` — any long random string
+- `RESEND_API_KEY` — from [resend.com](https://resend.com) (for registration emails)
+- `FROM_EMAIL` — a verified Resend sender, e.g. `Yasser Ghallab <no-reply@yasserghallab.com>`
+- `SUPER_ADMIN_EMAIL` — (optional) where you always receive registration emails
 
 Redeploy (Deployments → Retry deployment) so the bindings/vars take effect.
 
@@ -85,9 +88,25 @@ Go to `/admin`, sign in with `ADMIN_PASSWORD`, and manage:
 - **Companies** — corporate clients & academic/institutional (with optional logo URL)
 - **Topics** — programs, tagged Marketing / AI / Management
 - **Certificates** — credentials (with optional image + verify URL)
+- **Admins** — name + email + a per-admin **Registration emails** toggle
+- **Registrations** — everyone who booked via `/revision` (with delete)
 
-Every item supports English + Arabic fields and a sort order. Changes appear on
-the live site immediately.
+Every content item supports English + Arabic fields and a sort order. Changes
+appear on the live site immediately.
+
+## Registration & email notifications (`/revision`)
+
+`/revision` (and `/ar/revision`) is a public **training / revision booking**
+form (name, email, phone, topic, message). On submit:
+
+1. The registration is saved to D1 (visible under **Registrations** in `/admin`).
+2. An email notification is sent via **Resend** to:
+   - the **super admin** (`SUPER_ADMIN_EMAIL`, or the email in `src/data/seed.js`), always; and
+   - every **admin** whose **Registration emails** toggle is on.
+
+The toggle is the assignable permission: add admins in the dashboard and switch
+their notifications on or off individually. If `RESEND_API_KEY` isn't set,
+registrations are still saved — only the emails are skipped.
 
 ---
 

@@ -83,3 +83,30 @@ SELECT * FROM (VALUES
   ('Pre-Masters in IT', 'ما قبل الماجستير في تكنولوجيا المعلومات', 'Information Technology Institute (ITI)', '', 70),
   ('B.Sc. Engineering', 'بكالوريوس الهندسة', 'Cairo University', '', 80)
 ) WHERE NOT EXISTS (SELECT 1 FROM certificates);
+
+-- ---------------------------------------------------------------------------
+-- Admins: super admin manages this list. `notify_on_registration` is the
+-- assignable permission — when 1, that admin receives an email whenever
+-- someone registers on /revision. The super admin always receives it.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS admins (
+  id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+  name                   TEXT NOT NULL,
+  email                  TEXT NOT NULL,
+  notify_on_registration INTEGER DEFAULT 1,
+  sort                   INTEGER DEFAULT 0,
+  created_at             TEXT DEFAULT (datetime('now'))
+);
+
+-- Training/revision session bookings submitted from /revision.
+CREATE TABLE IF NOT EXISTS registrations (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL,
+  phone      TEXT,
+  topic      TEXT,
+  message    TEXT,
+  lang       TEXT DEFAULT 'en',
+  created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_registrations_created ON registrations (created_at DESC);

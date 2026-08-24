@@ -2,9 +2,15 @@
 export const prerender = false;
 import '../../styles/global.css';
 import AdminSection from '../../components/AdminSection.astro';
-import { getAllForAdmin } from '../../lib/db.js';
+import { getAllForAdmin, getAdmins, getRegistrations } from '../../lib/db.js';
+import { getEnv } from '../../lib/cf.js';
+import { profile } from '../../data/seed.js';
 
 const { hasDb, companies, topics, certificates } = await getAllForAdmin();
+const [admins, registrations] = await Promise.all([getAdmins(), getRegistrations()]);
+const env = getEnv();
+const superAdminEmail = env.SUPER_ADMIN_EMAIL || profile.email;
+const emailConfigured = Boolean(env.RESEND_API_KEY);
 const msg = Astro.url.searchParams.get('msg');
 
 const companyFields = [
@@ -41,6 +47,18 @@ const certFields = [
   { name: 'url', label: 'Verify URL' },
   { name: 'sort', label: 'Sort', type: 'number' },
 ];
+const adminFields = [
+  { name: 'name', label: 'Name', required: true },
+  { name: 'email', label: 'Email', required: true, type: 'email' },
+  { name: 'notify_on_registration', label: 'Registration emails', type: 'checkbox', checkboxLabel: 'Email this admin when someone registers on /revision' },
+  { name: 'sort', label: 'Sort', type: 'number' },
+];
+
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s.replace(' ', 'T') + 'Z');
+  return isNaN(d) ? s : d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+}
 ---
 <!doctype html>
 <html lang="en">
@@ -76,6 +94,55 @@ const certFields = [
         <AdminSection table="companies" title="Companies" anchor="companies" fields={companyFields} rows={companies} />
         <AdminSection table="topics" title="Topics" anchor="topics" fields={topicFields} rows={topics} />
         <AdminSection table="certificates" title="Certificates" anchor="certificates" fields={certFields} rows={certificates} />
+
+        <h2 style="margin:2rem 0 1rem;font-size:1.3rem" id="admins">Registrations &amp; notifications</h2>
+        <div class="notice" style="background:var(--bg-softer);color:var(--muted)">
+          <strong>You (super admin)</strong> always receive registration emails at <code>{superAdminEmail}</code>.
+          Add admins below and toggle <em>Registration emails</em> per admin to control who else is notified.
+          {emailConfigured
+            ? <span> Email sending is <strong style="color:#166534">configured</strong>.</span>
+            : <span> Email sending is <strong style="color:#92400e">not configured yet</strong> — set <code>RESEND_API_KEY</code> + <code>FROM_EMAIL</code> in Cloudflare Pages to start sending.</span>}
+        </div>
+
+        <AdminSection table="admins" title="Admins" anchor="admins-list" fields={adminFields} rows={admins} />
+
+        <section class="admin-card" id="registrations">
+          <div class="admin-card__head">
+            <h2>Registrations</h2>
+            <span class="pill">{registrations.length} total</span>
+          </div>
+          <div style="padding:1rem;overflow-x:auto">
+            {registrations.length === 0 ? (
+              <p style="color:var(--muted)">No registrations yet. They’ll appear here as people submit the /revision form.</p>
+            ) : (
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Name</th><th>Email</th><th>Phone</th><th>Topic</th><th>Message</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {registrations.map((r) => (
+                    <tr>
+                      <td style="white-space:nowrap">{fmtDate(r.created_at)}</td>
+                      <td>{r.name}</td>
+                      <td><a href={`mailto:${r.email}`}>{r.email}</a></td>
+                      <td>{r.phone}</td>
+                      <td>{r.topic}</td>
+                      <td style="max-width:220px">{r.message}</td>
+                      <td>
+                        <form method="POST" action="/api/mutate" onsubmit="return confirm('Delete this registration?')">
+                          <input type="hidden" name="_action" value="delete" />
+                          <input type="hidden" name="_table" value="registrations" />
+                          <input type="hidden" name="id" value={r.id} />
+                          <button class="btn-sm btn-sm--danger" type="submit">Delete</button>
+                        </form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   </body>

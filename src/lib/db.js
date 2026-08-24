@@ -34,12 +34,22 @@ export function getCertificates() {
   return safeAll('SELECT * FROM certificates ORDER BY sort ASC, id ASC', seed.certificates);
 }
 
+export function getAdmins() {
+  return safeAll('SELECT * FROM admins ORDER BY sort ASC, id ASC', seed.admins);
+}
+
+export function getRegistrations(limit = 200) {
+  return safeAll(`SELECT * FROM registrations ORDER BY created_at DESC, id DESC LIMIT ${Number(limit) || 200}`, []);
+}
+
 // ---- Admin write operations (require a real DB binding) --------------------
 
 const TABLES = {
   companies: ['name', 'name_ar', 'category', 'logo_url', 'url', 'sort'],
   topics: ['title', 'title_ar', 'category', 'description', 'description_ar', 'sort'],
   certificates: ['title', 'title_ar', 'issuer', 'year', 'image_url', 'url', 'sort'],
+  admins: ['name', 'email', 'notify_on_registration', 'sort'],
+  registrations: ['name', 'email', 'phone', 'topic', 'message', 'lang'],
 };
 
 export function isValidTable(table) {
